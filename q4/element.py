@@ -110,27 +110,44 @@ def physical_gradients(X_e: np.ndarray, xi: float, eta: float):
     return dN_dX, detJ
 
 
-
-    raise NotImplementedError("TODO: physical_gradients")
-
-
 # --- Teil B: Kinematik ---
 
 def deformation_gradient(u_e: np.ndarray, dN_dX: np.ndarray) -> np.ndarray:
     """F (2, 2) = I + u_e.T @ dN_dX."""
-    raise NotImplementedError("TODO: deformation_gradient")
+    I= np.eye(2)
+      
+    return  I + u_e.T @ dN_dX
+    
 
 
 def green_lagrange(F: np.ndarray) -> np.ndarray:
     """E (2, 2) = 0.5 * (F.T @ F - I)."""
-    raise NotImplementedError("TODO: green_lagrange")
+    I= np.eye(2)
 
+    return 0.5 * (F.T @ F - I)
+    
 
 # --- Teil C: B-Matrix ---
 
 def b_matrix(F: np.ndarray, dN_dX: np.ndarray) -> np.ndarray:
     """B (3, 8), Belegung siehe Teil C oben."""
-    raise NotImplementedError("TODO: b_matrix")
+
+    B = np.zeros((3,8))
+    F11, F21 = F[:, 0]
+    F12, F22 = F[:, 1]
+
+    a = dN_dX[:, 0]
+    b = dN_dX[:, 1]
+
+    B[0, 0::2] = F11 * a
+    B[1, 0::2] = F12 * b
+    B[2, 0::2] = F11 * b + F12 * a
+
+    B[0, 1::2] = F21 * a
+    B[1, 1::2] = F22 * b
+    B[2, 1::2] = F21 * b + F22 * a
+
+    return B
 
 
 # --- Teil D: Elementvektor und Elementmatrix ---
@@ -138,10 +155,49 @@ def b_matrix(F: np.ndarray, dN_dX: np.ndarray) -> np.ndarray:
 def internal_force(X_e: np.ndarray, u_e: np.ndarray,
                    lam: float, mu: float, t: float) -> np.ndarray:
     """Interner Kraftvektor f_int (8,) des Elements."""
+    f_int= np.zeros(8)
+    points, weights = shape.gauss_points()
+
+    for (xi, eta), w_g in zip(points, weights):
+        dN_dX,detJ = physical_gradients(X_e,xi,eta)
+        F = deformation_gradient(u_e,dN_dX)
+        E = green_lagrange(F)
+        B = b_matrix(F, dN_dX)
+
+        S = material.stress(E, lam, mu)
+
+        S_voigt = material.to_voigt(S)
+        dV = detJ * t * w_g
+
+        f_int += (B.T @ S_voigt) * dV
+
+
+        return f_int
+
     raise NotImplementedError("TODO: internal_force")
 
 
 def tangent_stiffness(X_e: np.ndarray, u_e: np.ndarray,
                       lam: float, mu: float, t: float) -> np.ndarray:
     """Elementtangente K_e (8, 8) = K_mat + K_geo."""
+
+    K_e = np.zeros((8,8))
+
+    points, weights = shape.gauss_points()
+
+    C_voigt = material.tangent_voigt(lam, mu)
+
+    for (xi, eta), w_g in zip(points, weights):     
+        dN_dX,detJ = physical_gradients(X_e,xi,eta)
+        F = deformation_gradient(u_e,dN_dX)
+        E = green_lagrange(F)
+        B = b_matrix(F, dN_dX)
+        
+        S = material.stress(E, lam, mu)
+        dV = detJ * t * w_g
+        
+    
+
+
+    
     raise NotImplementedError("TODO: tangent_stiffness")
