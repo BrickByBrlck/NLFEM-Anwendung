@@ -40,6 +40,10 @@ import numpy as np
 
 def lame(Emod: float, nu: float):
     """Rueckgabe (lam, mu) aus E-Modul und Querkontraktionszahl."""
+    mu  = Emod / (2.0 * (1.0 + nu))
+    lam = Emod * nu / ((1.0 + nu) * (1.0 - 2.0 * nu))
+    return lam, mu
+
     raise NotImplementedError("TODO: lame")
 
 
