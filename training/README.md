@@ -36,7 +36,12 @@ python3 training/aufgabe_04_federn_loesen.py
   5 Schritte; R[0] = -10 als Wandkraft/Lagerkraft selbst erklärt).
   Typische Fehler dabei: Funktion definiert aber nicht aufgerufen,
   Funktionsname K_T mit Matrix überschrieben, np.ix_([frei],[frei]).
-- Aufgaben 9 und 10 und
+- Aufgabe 9 fertig ★ (Lastschritte: 10 Stufen bis 100000 N, Stufe 1 braucht
+  17 Schritte, danach 4–5; erste Kraft-Weg-Kurve geplottet). Verstanden:
+  der Trick ist der gute Startwert, nicht die kleine Last; Steigung der
+  Kurve = Tangente. Noch üben: steigend (1. Ableitung > 0) vs. steifer
+  werdend (Steigung wächst). Liste vs. np.array (.append nur bei Listen).
+- Aufgabe 10 begonnen. Aufgaben 11–20 und
   `newton_loeser.py` sind angelegt und mit einer Musterlösung getestet
   (Musterlösung liegt nicht im Repo).
 - Wiederholung am 16.12.: Assemblierung erst mit „Randbedingungen anpassen“
@@ -44,9 +49,10 @@ python3 training/aufgabe_04_federn_loesen.py
   Fehler bei der Ausgabe: str + int, mit Kommas in print gelöst.
 
 **Nächstes Mal:**
-1. Ohne Unterlagen kurz erklären: Was ist das Residuum, was macht ein
-   Newton-Schritt, und warum löst man nur für die freien Knoten?
-2. Aufgabe 9: Lastschritte und erste Kraft-Weg-Kurve.
+1. Ohne Unterlagen kurz erklären: Was macht ein Newton-Schritt, warum
+   löst man nur für die freien Knoten, und wozu Lastschritte?
+2. Aufgabe 10: eigener Newton-Löser in newton_loeser.py (Funktion als
+   Argument, .copy(), Rückgabe mehrerer Werte).
 
 ## Lernpfad: 3D-FEM eines Windrads (festgelegt am 16.12.2026)
 
@@ -125,9 +131,14 @@ Hinweise:
   Vergleich mit der Balkentheorie. Bei den Blättern also fein vernetzen.
 - Hilfsteile ohne FEM-Lerneffekt gibt es fertig (Würfel in Tetraeder
   zerlegen, VTK-Datei schreiben). Alles FEM-Wichtige selbst schreiben.
-- Angelegt sind die Aufgaben bis 10. Die weiteren Dateien werden erstellt,
-  wenn es so weit ist. Der Plan darf sich unterwegs ändern, wenn etwas zu
-  schwer oder zu leicht ist.
+- Angelegt sind die Aufgaben bis 20 (alle mit Musterlösung getestet, auch
+  mit Python 3.13/numpy 2 aus VS Code; Musterlösungen nicht im Repo). Die
+  weiteren Dateien werden erstellt, wenn es so weit ist. Der Plan darf sich
+  unterwegs ändern, wenn etwas zu schwer oder zu leicht ist.
+- Aufgabe 16 braucht den fertigen newton_loeser.py aus Aufgabe 10. Sie
+  rechnet mit Kunststoff (E = 3000), damit tol = 1e-10 erreichbar bleibt.
+- Abweichungen: Aufgabe 15 Turm ohne Verjüngung; 17 hat einen Zusatzteil
+  zur großen Drehung (Vorschau auf 32); 20 enthält die 1D-B-Matrix.
 - Ab Aufgabe 10 benutzen alle Aufgaben `training/newton_loeser.py`
   (eigener Löser: newton(assemble, F_ext, u_start, frei) und lastschritte).
 

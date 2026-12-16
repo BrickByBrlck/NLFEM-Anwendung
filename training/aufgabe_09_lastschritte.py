@@ -64,19 +64,78 @@ Teil d) Nachdenken (Antworten im Chat):
 ------------------------------------------------------------------------
 """
 import numpy as np
+import matplotlib.pyplot as plt
 
 k = 100.0       # N/mm, beide Federn gleich
 alpha = 5000.0  # N/mm^3, beide Federn gleich
 F_max = 100000.0  # N, volle Kraft an Knoten 2
-n_stufen = 10
-
+n_stufen = 100
+F=np.array([0,0,F_max])
 elemente = [(0, 1), (1, 2)]   # Feder 1: Knoten 0-1, Feder 2: Knoten 1-2
 frei = [1, 2]                 # Knoten 0 hängt an der Wand
 
 # --- dein Code ab hier ---
 
+def kraft(d):
+    return k*d+alpha*d**3
+
+def tangente(d):
+    return k+3*alpha*d**2
+
+def f_int(u):
+    ergebnis=np.zeros(3)
+    for n1,n2 in elemente:
+        d = u[n2] - u[n1]
+        N = kraft(d)
+        ergebnis[n1]-=N
+        ergebnis[n2]+=N
+
+    return ergebnis
+def K_T(u): 
+    K=np.zeros((3,3))
+    for n1,n2 in elemente:
+        d=u[n2]-u[n1]
+        
+        kt=tangente(d)*np.array([[1,-1],[-1,1]])
+        K[np.ix_([n1,n2],[n1,n2])]+=kt
+    return K
+u=np.zeros(3)
+
+def newton(u):
+    R=f_int(u)-F_ext
+    K_frei=K_T(u)[np.ix_(frei,frei)]
+    du=np.linalg.solve(K_frei,-R[frei])
+    u[frei]=u[frei]+du
+    return u
+F_liste=[0.0]
+u2_liste = [0.0]
+for stufe in range(1,n_stufen+1):
+    lam=stufe/n_stufen
+    F_ext=F*lam
+    gefunden=False
+    for i in range(20):
+    
+        R=f_int(u)-F_ext
+        if np.linalg.norm(R[frei])<1e-10:
+            print("Stufe",stufe,"R ist nach:",i,"Schritten konvergiert")
+            gefunden=True
+       
+            break
+        u=newton(u)
+        
+    if not gefunden:
+        print("R ist nicht konvergiert")
+    F_liste.append(F_ext[2])
+    u2_liste.append(float(u[2]))
+print(u2_liste)
 
 
+plt.plot(u2_liste, F_liste, "o-")
+plt.xlabel("Verschiebung u2 [mm]")
+plt.ylabel("Kraft F [N]")
+plt.title("Kraft-Weg-Kurve der Federkette")
+plt.grid()
+plt.show()
 # --- Check (nicht ändern) ---
 try:
     F_werte = np.ravel(F_liste)

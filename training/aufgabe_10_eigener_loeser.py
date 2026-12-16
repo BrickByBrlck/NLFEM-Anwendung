@@ -86,7 +86,31 @@ elemente = [(0, 1), (1, 2)]   # Kette aus Aufgabe 8
 frei = [1, 2]
 
 # --- dein Code ab hier ---
+def kraft(d):
+    return k*d+alpha*d**3
 
+def tangente(d):
+    return k+3*alpha*d**2
+
+def f_int(u):
+    ergebnis=np.zeros(3)
+    for n1,n2 in elemente:
+        d = u[n2] - u[n1]
+        N = kraft(d)
+        ergebnis[n1]-=N
+        ergebnis[n2]+=N
+
+    return ergebnis
+def K_T(u): 
+    K=np.zeros((3,3))
+    for n1,n2 in elemente:
+        d=u[n2]-u[n1]
+        
+        kt=tangente(d)*np.array([[1,-1],[-1,1]])
+        K[np.ix_([n1,n2],[n1,n2])]+=kt
+    return K
+def assemble(u):
+    return f_int(u),K_T(u)
 
 
 # --- Check (nicht ändern) ---
