@@ -54,6 +54,26 @@ def tangente(u):
 print(kraft(0.1))
 print(tangente(0.1))
 
+def residuum(u):
+    return kraft(u)-F
+print(residuum(0))
+
+gefunden=False
+u=0.0
+for i in range(20):
+    R=residuum(u)
+    if abs(R)<1e-10:
+        print("Es wurden",i,"Schritte gebraucht")
+        gefunden=True
+        break
+    
+    du=-R/tangente(u)
+    u=u+du
+    
+    print(u,R)
+if not gefunden:
+    print("Warnung: R ist nicht konvergiert")
+
 # --- Check (nicht ändern) ---
 try:
     R_check = k * u + alpha * u**3 - F
